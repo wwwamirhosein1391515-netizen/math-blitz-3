@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Math Arena: Quantum Clash</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-color: #050816;
+      --card-color: #111827;
+      --accent: #3b82f6;
+      --accent-soft: #1e40af;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --coin-color: #facc15;
+      --gem-color: #22d3ee;
+      --error-color: #f87171;
+      --success-color: #4ade80;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --transition-fast: 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111827 0, #020617 40%, #000 90%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      min-height: 750px;
+      background: linear-gradient(145deg, #020617 0, #020617 40%, #020617 60%, #020617 100%);
+      border-radius: 32px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow:
+        0 18px 45px rgba(15, 23, 42, 0.8),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 18px 18px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-glow {
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.25), transparent 55%),
+        radial-gradient(circle at 80% 0%, rgba(94, 234, 212, 0.2), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      opacity: 0.3;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(59, 130, 246, 0.2), transparent 55%),
+        radial-gradient(circle at 90% 0%, rgba(96, 165, 250, 0.15), transparent 60%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: none;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      cursor: pointer;
+      box-shadow:
+        0 8px 20px rgba(37, 99, 235, 0.7),
+        0 0 0 1px rgba(30, 64, 175, 0.7);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast), opacity var(--transition-fast);
+      opacity: 0.98;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 12px 32px rgba(37, 99, 235, 0.9),
+        0 0 0 1px rgba(129, 140, 248, 0.7);
+      opacity: 1;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow:
+        0 4px 10px rgba(37, 99, 235, 0.7),
+        0 0 0 1px rgba(30, 64, 175, 0.9);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      box-shadow:
+        0 0 0 1px rgba(148, 163, 184, 0.4),
+        0 8px 18px rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(15, 23, 42, 0.95);
+      box-shadow:
+        0 0 0 1px rgba(191, 219, 254, 0.75),
+        0 10px 26px rgba(15, 23, 42, 1);
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow:
+        0 6px 16px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast);
+    }
+
+    .btn-icon:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 1);
+      box-shadow:
+        0 10px 22px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(148, 163, 184, 0.8);
+    }
+
+    .btn-icon:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0%, #22d3ee, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow:
+        0 0 0 2px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(191, 219, 254, 0.8),
+        0 10px 20px rgba(15, 23, 42, 0.9);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .economy {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.78rem;
+      box-shadow:
+        0 8px 16px rgba(15, 23, 42, 0.95),
+        0 0 0 1px rgba(15, 23, 42, 0.95);
+    }
+
+    .pill-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+
+    .pill-icon.coin {
+      background: radial-gradient(circle at 30% 0%, #facc15, #f97316);
+      color: #1f2937;
+    }
+
+    .pill-icon.gem {
+      background: radial-gradient(circle at 30% 0%, #22d3ee, #0ea5e9);
+      color: #0f172a;
+    }
+
+    .pill-label {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .pill-value {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .level-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(129, 140, 248, 0.7);
+      font-size: 0.78rem;
+      box-shadow:
+        0 6px 14px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(15, 23, 42, 1);
+    }
+
+    .level-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0%, #22c55e, #16a34a);
+      box-shadow:
+        0 0 0 1px rgba(21, 128, 61, 0.7),
+        0 0 10px rgba(34, 197, 94, 0.6);
+    }
+
+    .level-text {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: #c7d2fe;
+    }
+
+    .level-value {
+      font-weight: 800;
+      color: #eef2ff;
+      font-size: 0.8rem;
+    }
+
+    .login-card {
+      padding: 24px 20px 18px;
+      margin-top: 10px;
+    }
+
+    .login-header {
+      margin-bottom: 18px;
+    }
+
+    .login-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .login-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .login-form {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .input-wrapper {
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow:
+        0 10px 22px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(15, 23, 42, 1);
+    }
+
+    .input-prefix {
+      font-size: 0.8rem;
+      color: rgba(148, 163, 184, 0.95);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .input-field {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    .input-field::placeholder {
+      color: rgba(148, 163, 184, 0.7);
+    }
+
+    .input-field[type="number"]::-webkit-outer-spin-button,
+    .input-field[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-field[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .login-footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 60%;
+      line-height: 1.4;
+    }
+
+    .error-message {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--error-color);
+      min-height: 1em;
+    }
+
+    .intro-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 45%, #000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+      z-index: 20;
+    }
+
+    .intro-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .intro-content {
+      text-align: center;
+      padding: 24px 20px;
+    }
+
+    .intro-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      background:
+        conic-gradient(from 180deg at 50% 50%, #22d3ee, #3b82f6, #a855f7, #22c55e, #22d3ee);
+      padding: 2px;
+      box-shadow:
+        0 0 0 2px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(30, 64, 175, 0.9),
+        0 18px 40px rgba(15, 23, 42, 0.9);
+      margin-bottom: 18px;
+    }
+
+    .intro-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0%, #22d3ee, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: white;
+    }
+
+    .intro-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .intro-subtitle {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .intro-tagline {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      margin-bottom: 4px;
+    }
+
+    .intro-tagline span {
+      color: #a5b4fc;
+      font-weight: 600;
+    }
+
+    .intro-footer {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .intro-progress {
+      margin-top: 16px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 1);
+      overflow: hidden;
+      border: 1px solid rgba(30, 64, 175, 0.7);
+    }
+
+    .intro-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #22d3ee, #3b82f6, #a855f7);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.9);
+      transition: width 0.18s linear;
+    }
+
+    .lobby-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .welcome-card {
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .welcome-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mode-card {
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 0 0, rgba(129, 140, 248, 0.25), transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(52, 211, 153, 0.25), transparent 60%),
+        #020617;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      padding: 10px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 90px;
+      box-shadow:
+        0 10px 26px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(15, 23, 42, 1);
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .mode-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 18px 34px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(148, 163, 184, 0.9);
+      border-color: rgba(191, 219, 254, 0.9);
+    }
+
+    .mode-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #c7d2fe;
+      margin-bottom: 4px;
+    }
+
+    .mode-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .mode-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .mode-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+    }
+
+    .mode-badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .mode-meta {
+      color: var(--text-muted);
+    }
+
+    .bottom-nav {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bottom-nav-left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .bottom-nav-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-pill {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.95);
+      box-shadow:
+        0 8px 18px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(15, 23, 42, 1);
+    }
+
+    .nav-pill span {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0%, #f97316, #7c2d12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fffbeb;
+      box-shadow:
+        0 0 0 2px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(251, 191, 36, 0.75),
+        0 10px 20px rgba(15, 23, 42, 0.95);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out;
+    }
+
+    .slide-up {
+      animation: slideUp 0.35s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 500px) {
+      body {
+        padding: 12px;
+      }
+
+      .app-container {
+        max-width: 100%;
+        min-height: calc(100vh - 24px);
+        border-radius: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="logo-glow"></div>
+
+    <div class="app-inner">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-logo">
+            <span>MQ</span>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Math Arena</div>
+            <div class="brand-sub">Quantum Clash</div>
+          </div>
+        </div>
+
+        <div class="economy">
+          <div class="level-indicator" id="levelIndicator">
+            <div class="level-dot"></div>
+            <div class="level-text">Level</div>
+            <div class="level-value" id="levelText">Lv 1</div>
+          </div>
+
+          <div class="pill">
+            <div class="pill-icon coin">¢</div>
+            <div>
+              <div class="pill-label">Coins</div>
+              <div class="pill-value" id="coinText">0</div>
+            </div>
+          </div>
+
+          <div class="pill">
+            <div class="pill-icon gem">◆</div>
+            <div>
+              <div class="pill-label">Gems</div>
+              <div class="pill-value" id="gemText">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="screen-login" class="screen active fade-in">
+        <div class="login-card card slide-up">
+          <div class="login-header">
+            <div class="login-title">Welcome challenger</div>
+            <div class="login-subtitle">
+              Enter your name and age to create your Math Arena profile.
+            </div>
+          </div>
+
+          <form id="loginForm" class="login-form" autocomplete="off">
+            <div class="field-group">
+              <label class="field-label" for="playerName">Player name</label>
+              <div class="input-wrapper">
+                <span class="input-prefix">ID</span>
+                <input
+                  id="playerName"
+                  name="playerName"
+                  type="text"
+                  class="input-field"
+                  placeholder="Type your name"
+                  minlength="3"
+                  maxlength="18"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="playerAge">Age</label>
+              <div class="input-wrapper">
+                <span class="input-prefix">AGE</span>
+                <input
+                  id="playerAge"
+                  name="playerAge"
+                  type="number"
+                  class="input-field"
+                  placeholder="Enter your age"
+                  min="6"
+                  max="99"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="login-footer">
+              <div class="hint-text">
+                Your progress, level, coins and trophies are safely stored in this browser.
+              </div>
+              <button type="submit" class="btn" id="startButton">
+                Start Arena
+              </button>
+            </div>
+
+            <div class="error-message" id="loginError"></div>
+          </form>
+        </div>
+      </div>
+
+      <div id="screen-lobby" class="screen">
+        <div class="lobby-main fade-in">
+          <div class="welcome-card card slide-up">
+            <div class="welcome-title" id="welcomeTitle">Welcome back</div>
+            <div class="welcome-sub" id="welcomeSubtitle">
+              Sharpen your mind with fast-paced math battles.
+            </div>
+
+            <div class="welcome-actions" style="margin-top: 12px;">
+              <div class="chip">
+                Profile level:
+                <strong id="profileLevelChip">Lv 1</strong>
+              </div>
+              <div class="chip" id="profileStatsChip">
+                0 trophies · 0% accuracy
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-grid slide-up">
+            <div class="mode-card" id="modeNormal">
+              <div>
+                <div class="mode-label">Main mode</div>
+                <div class="mode-title">Normal Mode</div>
+                <div class="mode-sub">
+                  Progress through levels with timed math questions.
+                </div>
+              </div>
+              <div class="mode-foot">
+                <div class="mode-badge">Start level</div>
+                <div class="mode-meta">Quick play</div>
+              </div>
+            </div>
+
+            <div class="mode-card" id="modeCup">
+              <div>
+                <div class="mode-label">Tournament</div>
+                <div class="mode-title">Cup Mode</div>
+                <div class="mode-sub">
+                  Join limited-time math cups and earn trophies.
+                </div>
+              </div>
+              <div class="mode-foot">
+                <div class="mode-badge">Locked</div>
+                <div class="mode-meta">Coming soon</div>
+              </div>
+            </div>
+
+            <div class="mode-card" id="modePractice">
+              <div>
+                <div class="mode-label">Training</div>
+                <div class="mode-title">Practice</div>
+                <div class="mode-sub">
+                  Warm up or focus on specific operations.
+                </div>
+              </div>
+              <div class="mode-foot">
+                <div class="mode-badge">Free play</div>
+                <div class="mode-meta">Relaxed</div>
+              </div>
+            </div>
+
+            <div class="mode-card" id="modeShop">
+              <div>
+                <div class="mode-label">Collection</div>
+                <div class="mode-title">Shop</div>
+                <div class="mode-sub">
+                  Unlock themes, avatars and effects using gems.
+                </div>
+              </div>
+              <div class="mode-foot">
+                <div class="mode-badge">Preview</div>
+                <div class="mode-meta">Work in progress</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="bottom-nav-left">
+            <div class="nav-pill" id="navProfile">
+              Player: <span id="navPlayerName">Unknown</span>
+            </div>
+          </div>
+          <div class="bottom-nav-right">
+            <div class="profile-avatar" id="profileAvatar">P</div>
+            <button class="btn-icon" id="btnReset" title="Reset local data">
+              ↺
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="intro-overlay" id="introOverlay">
+        <div class="intro-content slide-up">
+          <div class="intro-logo">
+            <div class="intro-logo-inner">MQ</div>
+          </div>
+          <div class="intro-title">Math Arena</div>
+          <div class="intro-subtitle">Quantum Clash</div>
+
+          <div class="intro-tagline">
+            Sharpen your <span>mind</span>.
+          </div>
+          <div class="intro-tagline">
+            Beat the <span>clock</span>.
+          </div>
+          <div class="intro-tagline" style="margin-bottom: 14px;">
+            Rule the <span>arena</span>.
+          </div>
+
+          <div class="intro-progress">
+            <div class="intro-progress-bar" id="introProgressBar"></div>
+          </div>
+
+          <div class="intro-footer">
+            Preparing your arena...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "mathArenaPlayer";
+
+    const screenLogin = document.getElementById("screen-login");
+    const screenLobby = document.getElementById("screen-lobby");
+    const loginForm = document.getElementById("loginForm");
+    const playerNameInput = document.getElementById("playerName");
+    const playerAgeInput = document.getElementById("playerAge");
+    const loginError = document.getElementById("loginError");
+    const introOverlay = document.getElementById("introOverlay");
+    const introProgressBar = document.getElementById("introProgressBar");
+    const levelText = document.getElementById("levelText");
+    const coinText = document.getElementById("coinText");
+    const gemText = document.getElementById("gemText");
+    const welcomeTitle = document.getElementById("welcomeTitle");
+    const welcomeSubtitle = document.getElementById("welcomeSubtitle");
+    const profileLevelChip = document.getElementById("profileLevelChip");
+    const profileStatsChip = document.getElementById("profileStatsChip");
+    const navPlayerName = document.getElementById("navPlayerName");
+    const profileAvatar = document.getElementById("profileAvatar");
+    const btnReset = document.getElementById("btnReset");
+
+    const modeNormal = document.getElementById("modeNormal");
+    const modeCup = document.getElementById("modeCup");
+    const modePractice = document.getElementById("modePractice");
+    const modeShop = document.getElementById("modeShop");
+
+    function defaultPlayer() {
+      return {
+        name: "",
+        age: 0,
+        level: 1,
+        coins: 0,
+        gems: 0,
+        trophies: [],
+        accuracy: 0
+      };
+    }
+
+    function loadPlayer() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return null;
+        const base = defaultPlayer();
+        const merged = { ...base, ...parsed };
+        if (typeof merged.name !== "string" || merged.name.trim().length < 1) {
+          return null;
+        }
+        return merged;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function savePlayer(player) {
+      if (!player || typeof player !== "object") return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(player));
+    }
+
+    function updateUIForPlayer(player) {
+      const safeName =
+        typeof player.name === "string" && player.name.trim().length > 0
+          ? player.name.trim()
+          : "Player";
+
+      const shortName = safeName.charAt(0).toUpperCase();
+      const level = Number.isFinite(player.level) && player.level > 0
+        ? Math.floor(player.level)
+        : 1;
+      const coins = Number.isFinite(player.coins) && player.coins >= 0
+        ? Math.floor(player.coins)
+        : 0;
+      const gems = Number.isFinite(player.gems) && player.gems >= 0
+        ? Math.floor(player.gems)
+        : 0;
+      const trophiesCount = Array.isArray(player.trophies)
+        ? player.trophies.length
+        : 0;
+      const accuracy = Number.isFinite(player.accuracy) && player.accuracy >= 0
+        ? Math.floor(player.accuracy)
+        : 0;
+
+      levelText.textContent = "Lv " + level;
+      coinText.textContent = coins.toString();
+      gemText.textContent = gems.toString();
+
+      welcomeTitle.textContent = "Welcome, " + safeName;
+      welcomeSubtitle.textContent = "You are ready for your next math challenge.";
+      profileLevelChip.textContent = "Lv " + level;
+      profileStatsChip.textContent =
+        trophiesCount +
+        " trophies \u00b7 " +
+        accuracy +
+        "% accuracy";
+      navPlayerName.textContent = safeName;
+      profileAvatar.textContent = shortName;
+    }
+
+    function showScreen(id) {
+      screenLogin.classList.remove("active");
+      screenLobby.classList.remove("active");
+
+      if (id === "login") {
+        screenLogin.classList.add("active");
+      } else if (id === "lobby") {
+        screenLobby.classList.add("active");
+      }
+    }
+
+    function showIntroThenLobby(player) {
+      introOverlay.classList.add("visible");
+      showScreen("login");
+      let progress = 0;
+      introProgressBar.style.width = "0%";
+
+      const step = () => {
+        progress += Math.random() * 18 + 6;
+        if (progress >= 100) {
+          progress = 100;
+          introProgressBar.style.width = progress + "%";
+          setTimeout(() => {
+            introOverlay.classList.remove("visible");
+            updateUIForPlayer(player);
+            showScreen("lobby");
+          }, 350);
+        } else {
+          introProgressBar.style.width = progress + "%";
+          setTimeout(step, 160);
+        }
+      };
+
+      setTimeout(step, 250);
+    }
+
+    function validateName(name) {
+      if (typeof name !== "string") return "Please enter a valid name.";
+      const trimmed = name.trim();
+      if (trimmed.length < 3) return "Name must be at least 3 characters.";
+      if (trimmed.length > 18) return "Name must be at most 18 characters.";
+      return null;
+    }
+
+    function validateAge(ageValue) {
+      if (ageValue === "" || ageValue === null || ageValue === undefined) {
+        return "Please enter your age.";
+      }
+      const age = Number(ageValue);
+      if (!Number.isFinite(age)) return "Please enter a valid age.";
+      if (age < 6) return "Minimum age is 6.";
+      if (age > 99) return "Maximum age is 99.";
+      return null;
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      loginError.textContent = "";
+
+      const nameRaw = playerNameInput.value;
+      const ageRaw = playerAgeInput.value;
+
+      const nameError = validateName(nameRaw);
+      if (nameError) {
+        loginError.textContent = nameError;
+        return;
+      }
+
+      const ageError = validateAge(ageRaw);
+      if (ageError) {
+        loginError.textContent = ageError;
+        return;
+      }
+
+      const player = {
+        name: nameRaw.trim(),
+        age: Number(ageRaw),
+        level: 1,
+        coins: 50,
+        gems: 5,
+        trophies: [],
+        accuracy: 0
+      };
+
+      savePlayer(player);
+      updateUIForPlayer(player);
+      showIntroThenLobby(player);
+    }
+
+    function resetLocalData() {
+      const sure = confirm(
+        "Reset local progress? This will clear your profile, coins and level stored in this browser."
+      );
+      if (!sure) return;
+
+      localStorage.removeItem(STORAGE_KEY);
+      const fresh = defaultPlayer();
+      updateUIForPlayer(fresh);
+      showScreen("login");
+      playerNameInput.value = "";
+      playerAgeInput.value = "";
+      loginError.textContent = "";
+    }
+
+    function initApp() {
+      const existingPlayer = loadPlayer();
+      if (existingPlayer) {
+        updateUIForPlayer(existingPlayer);
+        showIntroThenLobby(existingPlayer);
+      } else {
+        const fresh = defaultPlayer();
+        updateUIForPlayer(fresh);
+        showScreen("login");
+      }
+
+      loginForm.addEventListener("submit", handleLoginSubmit);
+      btnReset.addEventListener("click", resetLocalData);
+
+      modeNormal.addEventListener("click", function () {
+        alert("Normal Mode: math questions and level progression will be added here.");
+      });
+      modeCup.addEventListener("click", function () {
+        alert("Cup Mode is not implemented yet in this demo.");
+      });
+      modePractice.addEventListener("click", function () {
+        alert("Practice Mode is not implemented yet in this demo.");
+      });
+      modeShop.addEventListener("click", function () {
+        alert("Shop will be implemented with items, themes and avatars.");
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
